@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.PokeAves" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Colores principales -->
+        <item name="colorPrimary">#FF0000</item>
+        <item name="colorSecondary">#FFFFFF</item>
+        <item name="android:statusBarColor">#FF0000</item>
+    </style>
+
+</resources>
