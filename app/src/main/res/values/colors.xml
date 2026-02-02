@@ -1,10 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="purple_200">#FFBB86FC</color>
-    <color name="purple_500">#FF6200EE</color>
-    <color name="purple_700">#FF3700B3</color>
-    <color name="teal_200">#FF03DAC5</color>
-    <color name="teal_700">#FF018786</color>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <!-- Pokemon GO-ish Blues -->
+    <color name="pogo_blue_950">#071A33</color>
+    <color name="pogo_blue_900">#0B1E3A</color>
+    <color name="pogo_blue_700">#114A8B</color>
+    <color name="pogo_blue_500">#1976D2</color>
+    <color name="pogo_blue_300">#64B5F6</color>
+
+    <!-- Accent (Yellow) -->
+    <color name="pogo_yellow">#FFCC00</color>
+    <color name="pogo_yellow_dark">#E6B800</color>
+
+    <!-- Neutrals -->
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+
+    <!-- Glass / Overlay -->
+    <color name="glass_white_10">#1AFFFFFF</color>
+    <color name="glass_white_20">#33FFFFFF</color>
+    <color name="glass_white_35">#59FFFFFF</color>
+    <color name="blue_pokemon">#DE213AF3</color>
+
+    <!-- Text -->
+    <color name="text_on_dark">#F3F7FF</color>
 </resources>

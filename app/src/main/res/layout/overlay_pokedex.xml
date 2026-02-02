@@ -10,6 +10,6 @@
         android:layout_gravity="center"
         android:padding="16dp"
         android:text="Analizando ave..."
-        android:textColor="#00FF00"
+        android:textColor="#FFFFFF"
         android:textSize="18sp" />
 </FrameLayout>

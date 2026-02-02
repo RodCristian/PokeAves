@@ -1,11 +1,33 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
 
+    <!-- SPLASH -->
+    <style name="Theme.PokeAves.Splash" parent="Theme.Material3.DayNight.NoActionBar">
+
+        <!-- ANDROID 11 O MENOR (usa windowBackground sí o sí) -->
+        <item name="android:windowBackground">@drawable/splash_screen_legacy</item>
+
+        <!-- ANDROID 12+ (SplashScreen API) -->
+        <item name="windowSplashScreenBackground">@color/pogo_blue_950</item>
+
+        <!-- icono que muestra Android 12+ -->
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_screen_legacy</item>
+
+        <!-- si te aparece un “círculo” o fondo feo, esto lo iguala al fondo -->
+        <item name="windowSplashScreenIconBackgroundColor">@color/pogo_blue_950</item>
+
+        <item name="windowSplashScreenAnimationDuration">300</item>
+        <item name="postSplashScreenTheme">@style/Theme.PokeAves</item>
+    </style>
+
+    <!-- THEME NORMAL -->
     <style name="Theme.PokeAves" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Colores principales -->
-        <item name="colorPrimary">#FF0000</item>
-        <item name="colorSecondary">#FFFFFF</item>
-        <item name="android:statusBarColor">#FF0000</item>
+        <item name="colorPrimary">@color/pogo_blue_700</item>
+        <item name="colorOnPrimary">@color/white</item>
+
+        <item name="colorSecondary">@color/pogo_yellow</item>
+        <item name="colorOnSecondary">@color/pogo_blue_950</item>
+
+        <item name="android:windowBackground">@color/pogo_blue_950</item>
     </style>
 
 </resources>

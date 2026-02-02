@@ -20,6 +20,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.camera.core.AspectRatio
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
@@ -47,19 +48,18 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 class MainActivity : AppCompatActivity() {
 
     // =========================
-    //  OPENAI (PON TU KEY NUEVA AQUÍ)
+    //  OPENAI (NO PEGUES LA KEY AQUÍ)
     // =========================
-    private val OPENAI_API_KEY = "KEY PARA QUE LA AP CONSUMA LA API :D"
+    private val OPENAI_API_KEY = "PON LA KEY ACA :D"
     private val OPENAI_MODEL = "gpt-4o"
 
-    // Sonidos
+    // Sonidos (FX)
     private lateinit var soundClick: MediaPlayer
     private lateinit var soundScan: MediaPlayer
-    private lateinit var soundBackground: MediaPlayer
     private lateinit var soundOpen: MediaPlayer
 
     // CameraX
@@ -115,6 +115,7 @@ class MainActivity : AppCompatActivity() {
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
@@ -127,7 +128,10 @@ class MainActivity : AppCompatActivity() {
         btnTakePhoto = findViewById(R.id.btn_take_photo)
         btnStartCamera = findViewById(R.id.btn_start_camera)
 
-        // Botones extra (según tu XML)
+        // Evita preview “encajado”
+        previewView.scaleType = PreviewView.ScaleType.FILL_CENTER
+
+        // Botones extra
         findViewById<ImageView>(R.id.btn_gallery).setOnClickListener {
             pickImageLauncher.launch("image/*")
         }
@@ -138,7 +142,15 @@ class MainActivity : AppCompatActivity() {
         // Clicks
         btnStartCamera.setOnClickListener { abrirCamara() }
         btnTakePhoto.setOnClickListener { takePhoto() }
-        btnBack.setOnClickListener { volverACamara() }
+
+        // Back: foto -> cámara / cámara -> menú
+        btnBack.setOnClickListener {
+            when {
+                capturedImageView.visibility == View.VISIBLE -> volverACamara()
+                previewView.visibility == View.VISIBLE -> volverAlMenu()
+                else -> volverAlMenu()
+            }
+        }
 
         // Cerrar panel resultado
         findViewById<ImageView>(R.id.btn_close_result).setOnClickListener {
@@ -163,19 +175,17 @@ class MainActivity : AppCompatActivity() {
             true
         }
 
-        // Sonidos
+        // Sonidos FX
         soundClick = MediaPlayer.create(this, R.raw.camara_click)
         soundScan = MediaPlayer.create(this, R.raw.scanner)
-        soundBackground = MediaPlayer.create(this, R.raw.fondo)
         soundOpen = MediaPlayer.create(this, R.raw.open_ball)
 
         soundClick.setVolume(0.9f, 0.9f)
         soundScan.setVolume(0.6f, 0.6f)
-        soundBackground.setVolume(0.3f, 0.3f)
         soundOpen.setVolume(0.8f, 0.8f)
 
-        soundBackground.isLooping = true
-        soundBackground.start()
+        // Estado inicial: menú principal
+        volverAlMenu()
     }
 
     private fun iniciarCameraX() {
@@ -188,20 +198,26 @@ class MainActivity : AppCompatActivity() {
         cameraProviderFuture.addListener({
             cameraProvider = cameraProviderFuture.get()
 
-            val preview = Preview.Builder().build().also {
-                it.setSurfaceProvider(previewView.surfaceProvider)
-            }
+            val preview = Preview.Builder()
+                .setTargetAspectRatio(AspectRatio.RATIO_4_3)
+                .build().also {
+                    it.setSurfaceProvider(previewView.surfaceProvider)
+                }
 
             imageCapture = ImageCapture.Builder()
-                .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
+                .setTargetAspectRatio(AspectRatio.RATIO_4_3)
+                .setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
                 .build()
 
             val cameraSelector = CameraSelector.DEFAULT_BACK_CAMERA
 
             try {
                 cameraProvider?.unbindAll()
-                // ✅ guardar camera para usar zoom
                 camera = cameraProvider?.bindToLifecycle(this, cameraSelector, preview, imageCapture)
+
+                // Anti ultra-wide suave
+                camera?.cameraControl?.setZoomRatio(1.2f)
+
             } catch (e: Exception) {
                 Toast.makeText(this, "Error al abrir cámara: ${e.message}", Toast.LENGTH_SHORT).show()
             }
@@ -209,12 +225,15 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun mostrarCamara() {
+        btnStartCamera.visibility = View.GONE
+
         previewView.visibility = View.VISIBLE
         capturedImageView.visibility = View.GONE
         resultPanel.visibility = View.GONE
 
         btnTakePhoto.visibility = View.VISIBLE
         btnBack.visibility = View.VISIBLE
+        btnBack.bringToFront()
 
         iniciarCameraX()
     }
@@ -231,20 +250,39 @@ class MainActivity : AppCompatActivity() {
             override fun onAnimationRepeat(animation: Animation?) {}
         })
 
-        soundOpen.seekTo(0)
-        soundOpen.start()
+        try {
+            soundOpen.seekTo(0)
+            soundOpen.start()
+        } catch (_: Exception) {}
+
         btnStartCamera.startAnimation(anim)
+    }
+
+    private fun volverAlMenu() {
+        stopScanSound()
+        try { cameraProvider?.unbindAll() } catch (_: Exception) {}
+
+        previewView.visibility = View.GONE
+        capturedImageView.visibility = View.GONE
+        resultPanel.visibility = View.GONE
+
+        btnTakePhoto.visibility = View.GONE
+        btnStartCamera.visibility = View.VISIBLE
+        btnBack.visibility = View.GONE
     }
 
     private fun volverACamara() {
         stopScanSound()
 
-        // Vuelve al preview
+        btnStartCamera.visibility = View.GONE
+
         previewView.visibility = View.VISIBLE
         capturedImageView.visibility = View.GONE
         resultPanel.visibility = View.GONE
+
         btnTakePhoto.visibility = View.VISIBLE
         btnBack.visibility = View.VISIBLE
+        btnBack.bringToFront()
 
         iniciarCameraX()
     }
@@ -258,8 +296,10 @@ class MainActivity : AppCompatActivity() {
 
         val options = ImageCapture.OutputFileOptions.Builder(file).build()
 
-        soundClick.seekTo(0)
-        soundClick.start()
+        try {
+            soundClick.seekTo(0)
+            soundClick.start()
+        } catch (_: Exception) {}
 
         imageCapture.takePicture(
             options,
@@ -283,11 +323,11 @@ class MainActivity : AppCompatActivity() {
             capturedImageView.visibility = View.VISIBLE
             capturedImageView.setImageURI(Uri.fromFile(file))
 
-            // Detiene cámara
             cameraProvider?.unbindAll()
 
             btnTakePhoto.visibility = View.VISIBLE
             btnBack.visibility = View.VISIBLE
+            btnBack.bringToFront()
         }
     }
 
@@ -298,8 +338,10 @@ class MainActivity : AppCompatActivity() {
         }
 
         showResult("🔎 Analizando ave…")
-        soundScan.seekTo(0)
-        soundScan.start()
+        try {
+            soundScan.seekTo(0)
+            soundScan.start()
+        } catch (_: Exception) {}
 
         thread {
             try {
@@ -333,8 +375,6 @@ class MainActivity : AppCompatActivity() {
                     }
 
                     val json = extractJsonFromResponses(respStr)
-
-                    // ✅ guarda en Room (pokédex)
                     saveToPokedex(json, Uri.fromFile(photo).toString())
 
                     val pretty = formatForUI(json)
@@ -356,6 +396,8 @@ class MainActivity : AppCompatActivity() {
             }
         }
     }
+
+    // ---- TODO: desde aquí hacia abajo lo dejé igual que tu versión ----
 
     private fun buildOpenAIRequest(imageDataUrl: String): JSONObject {
         val promptSistema = """
@@ -576,7 +618,6 @@ Devuelve SOLO este JSON EXACTO:
         val datos = arrToBullets(json.optJSONArray("datos_interesantes"))
         val distinguir = arrToBullets(json.optJSONArray("como_distinguir"))
 
-        // key estable
         val baseKey = (nombre.lowercase().replace(" ", "_") + "_" + (cient ?: ""))
             .replace("__", "_")
             .take(60)
@@ -619,7 +660,7 @@ Devuelve SOLO este JSON EXACTO:
 
     private fun stopScanSound() {
         runOnUiThread {
-            try { if (soundScan.isPlaying) soundScan.pause() } catch (_: Exception) {}
+            try { if (::soundScan.isInitialized && soundScan.isPlaying) soundScan.pause() } catch (_: Exception) {}
         }
     }
 
@@ -629,6 +670,7 @@ Devuelve SOLO este JSON EXACTO:
             txt.text = text
             resultPanel.visibility = View.VISIBLE
             btnBack.visibility = View.VISIBLE
+            btnBack.bringToFront()
         }
     }
 
@@ -636,7 +678,6 @@ Devuelve SOLO este JSON EXACTO:
         super.onDestroy()
         try { soundClick.release() } catch (_: Exception) {}
         try { soundScan.release() } catch (_: Exception) {}
-        try { soundBackground.release() } catch (_: Exception) {}
         try { soundOpen.release() } catch (_: Exception) {}
     }
 }

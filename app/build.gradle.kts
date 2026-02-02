@@ -44,6 +44,8 @@ android {
 }
 
 dependencies {
+    implementation("io.coil-kt:coil:2.5.0")
+    implementation("androidx.core:core-splashscreen:1.0.1")
     // --- CORE ---
     implementation("androidx.core:core-ktx:1.12.0")
     implementation("androidx.appcompat:appcompat:1.6.1")
@@ -62,6 +64,7 @@ dependencies {
     // Room
     implementation("androidx.room:room-runtime:2.6.1")
     implementation("androidx.room:room-ktx:2.6.1")
+    implementation(libs.androidx.lifecycle.process)
     kapt("androidx.room:room-compiler:2.6.1")
 
     implementation("androidx.recyclerview:recyclerview:1.3.2")

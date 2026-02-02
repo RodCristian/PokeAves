@@ -1,5 +1,6 @@
 package com.example.pokeaves
 
+import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
@@ -12,6 +13,9 @@ import kotlinx.coroutines.*
 class BirdDetailActivity : AppCompatActivity() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+
+    // ✅ Música (se reinicia al entrar a detalle)
+    private var bg: MediaPlayer? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -90,8 +94,28 @@ class BirdDetailActivity : AppCompatActivity() {
         }
     }
 
+    // ✅ Inicia música (reinicia)
+    override fun onStart() {
+        super.onStart()
+        if (bg == null) {
+            bg = MediaPlayer.create(this, R.raw.fondo).apply {
+                isLooping = true
+                setVolume(0.3f, 0.3f)
+            }
+        }
+        try { bg?.start() } catch (_: Exception) {}
+    }
+
+    // ✅ Se pausa si la Activity deja de estar visible
+    override fun onStop() {
+        super.onStop()
+        try { if (bg?.isPlaying == true) bg?.pause() } catch (_: Exception) {}
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         scope.cancel()
+        try { bg?.release() } catch (_: Exception) {}
+        bg = null
     }
 }

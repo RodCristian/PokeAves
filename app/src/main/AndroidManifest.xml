@@ -1,41 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.example.pokeaves">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Permisos -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application
+        android:name=".PokeAvesApp"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
-        android:label="PokeAves"
-        android:theme="@style/Theme.PokeAves"
-        android:usesCleartextTraffic="false">
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.PokeAves">
 
-        <!-- Main -->
+        <activity
+            android:name=".BirdDetailActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".PokedexActivity"
+            android:exported="false" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:screenOrientation="portrait">
+            android:theme="@style/Theme.PokeAves.Splash">
 
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
         </activity>
 
-        <!-- Pokédex (lista) -->
-        <activity
-            android:name=".PokedexActivity"
-            android:exported="false"
-            android:screenOrientation="portrait" />
-
-        <!-- Detalle ave -->
-        <activity
-            android:name=".BirdDetailActivity"
-            android:exported="false"
-            android:screenOrientation="portrait" />
-
     </application>
+
 </manifest>

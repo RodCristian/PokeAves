@@ -1,55 +1,32 @@
-<?xml version="1.0" encoding="utf-8"?>
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
 
-    <!-- CÍRCULO ROJO COMPLETO -->
-    <item>
-        <shape android:shape="oval">
-            <size
-                android:width="200dp"
-                android:height="200dp" />
-            <solid android:color="#FF0000" />
-        </shape>
-    </item>
+    <!-- círculo exterior (borde negro) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M50,2 A48,48 0 1,1 49.99,2 Z"/>
+    <path
+        android:fillColor="#000000"
+        android:pathData="M50,1 A49,49 0 1,1 49.99,1 Z M50,5 A45,45 0 1,0 50,95 A45,45 0 1,0 50,5 Z"/>
 
-    <!-- MITAD BLANCA INFERIOR (TAPA EL ROJO) -->
-    <item android:top="100dp">
-        <shape android:shape="rectangle">
-            <solid android:color="#FFFFFF" />
-        </shape>
-    </item>
+    <!-- mitad superior roja -->
+    <path
+        android:fillColor="#FF0000"
+        android:pathData="M5,50 A45,45 0 0,1 95,50 L5,50 Z"/>
 
-    <!-- BORDE CIRCULAR -->
-    <item>
-        <shape android:shape="oval">
-            <size
-                android:width="200dp"
-                android:height="200dp" />
-            <stroke
-                android:width="4dp"
-                android:color="#000000" />
-        </shape>
-    </item>
+    <!-- línea negra central -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M5,48 H95 V52 H5 Z"/>
 
-    <!-- LÍNEA NEGRA CENTRAL -->
-    <item
-        android:height="4dp"
-        android:gravity="center">
-        <shape android:shape="rectangle">
-            <solid android:color="#000000" />
-        </shape>
-    </item>
-
-    <!-- BOTÓN CENTRAL -->
-    <item
-        android:width="50dp"
-        android:height="50dp"
-        android:gravity="center">
-        <shape android:shape="oval">
-            <solid android:color="#FFFFFF" />
-            <stroke
-                android:width="4dp"
-                android:color="#000000" />
-        </shape>
-    </item>
-
-</layer-list>
+    <!-- botón central -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M50,38 A12,12 0 1,1 49.99,38 Z"/>
+    <path
+        android:fillColor="#000000"
+        android:pathData="M50,36 A14,14 0 1,1 49.99,36 Z M50,40 A10,10 0 1,0 50,60 A10,10 0 1,0 50,40 Z"/>
+</vector>

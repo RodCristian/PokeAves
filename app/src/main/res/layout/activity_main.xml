@@ -1,20 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout
-    android:id="@+id/root"
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FFFFFF">
+    android:background="@drawable/bg_pogo"
+    android:fitsSystemWindows="true">
 
-    <!-- HEADER -->
+    <!-- ================= HEADER ================= -->
+
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/topAppBar"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:background="?attr/colorPrimary"
         android:minHeight="56dp"
-        android:paddingTop="@dimen/status_bar_padding"
+        android:background="@color/pogo_blue_700"
         app:title="Pokédex de Aves"
         app:titleCentered="true"
         app:titleTextColor="@android:color/white"
@@ -23,63 +24,42 @@
         app:layout_constraintEnd_toEndOf="parent"/>
 
 
-    <!-- BOTÓN VOLVER (oculto al inicio) -->
+    <!-- ================= BOTÓN VOLVER (debajo del toolbar) ================= -->
+
     <ImageView
         android:id="@+id/btn_back"
         android:layout_width="44dp"
         android:layout_height="44dp"
-        android:layout_marginStart="10dp"
+        android:layout_marginStart="8dp"
         android:padding="8dp"
         android:src="@android:drawable/ic_media_previous"
-        android:tint="#FFFFFF"
+        android:tint="@android:color/white"
+        android:background="@drawable/bg_circle_glass"
         android:visibility="gone"
         android:clickable="true"
         android:focusable="true"
-        app:layout_constraintTop_toTopOf="@id/txt_title"
-        app:layout_constraintBottom_toBottomOf="@id/txt_title"
+
+        app:layout_constraintTop_toTopOf="@id/topAppBar"
+        app:layout_constraintBottom_toBottomOf="@id/topAppBar"
         app:layout_constraintStart_toStartOf="parent"/>
 
-    <!-- BOTONES ARRIBA (compactos) -->
-    <ImageView
-        android:id="@+id/btn_gallery"
-        android:layout_width="46dp"
-        android:layout_height="46dp"
-        android:layout_marginStart="12dp"
-        android:layout_marginTop="10dp"
-        android:padding="10dp"
-        android:src="@android:drawable/ic_menu_gallery"
-        android:background="@android:color/transparent"
-        android:clickable="true"
-        android:focusable="true"
-        app:layout_constraintTop_toBottomOf="@id/txt_title"
-        app:layout_constraintStart_toStartOf="parent"/>
 
-    <ImageView
-        android:id="@+id/btn_pokedex"
-        android:layout_width="46dp"
-        android:layout_height="46dp"
-        android:layout_marginEnd="12dp"
-        android:layout_marginTop="10dp"
-        android:padding="10dp"
-        android:src="@android:drawable/ic_menu_agenda"
-        android:background="@android:color/transparent"
-        android:clickable="true"
-        android:focusable="true"
-        app:layout_constraintTop_toBottomOf="@id/txt_title"
-        app:layout_constraintEnd_toEndOf="parent"/>
 
-    <!-- PREVIEW CAMARA (OCULTO AL INICIO) -->
+    <!-- ================= PREVIEW CAMARA ================= -->
+
     <androidx.camera.view.PreviewView
         android:id="@+id/previewView"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:visibility="gone"
-        app:layout_constraintTop_toBottomOf="@id/btn_gallery"
-        app:layout_constraintBottom_toTopOf="@id/btn_take_photo"
+        app:layout_constraintTop_toBottomOf="@id/btn_back"
+        app:layout_constraintBottom_toTopOf="@id/bottom_bar"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
 
-    <!-- FOTO CAPTURADA -->
+
+    <!-- ================= FOTO CAPTURADA ================= -->
+
     <ImageView
         android:id="@+id/img_captured"
         android:layout_width="0dp"
@@ -87,39 +67,32 @@
         android:visibility="gone"
         android:scaleType="fitCenter"
         android:background="#000000"
-        app:layout_constraintTop_toBottomOf="@id/btn_gallery"
-        app:layout_constraintBottom_toTopOf="@id/btn_take_photo"
+        app:layout_constraintTop_toBottomOf="@id/btn_back"
+        app:layout_constraintBottom_toTopOf="@id/bottom_bar"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
 
-    <!-- Pokébola inicial -->
+
+    <!-- ================= POKEBOLA INICIAL ================= -->
+
     <ImageView
         android:id="@+id/btn_start_camera"
         android:layout_width="200dp"
         android:layout_height="200dp"
         android:src="@drawable/pokeball_button"
+        android:background="@android:color/transparent"
+        android:scaleType="centerInside"
+        android:adjustViewBounds="true"
         android:clickable="true"
         android:focusable="true"
-        app:layout_constraintTop_toBottomOf="@id/btn_gallery"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/btn_back"
+        app:layout_constraintBottom_toTopOf="@id/bottom_bar"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
 
-    <!-- Botón sacar foto -->
-    <ImageView
-        android:id="@+id/btn_take_photo"
-        android:layout_width="92dp"
-        android:layout_height="92dp"
-        android:src="@drawable/pokeball_button"
-        android:visibility="gone"
-        android:layout_marginBottom="12dp"
-        android:clickable="true"
-        android:focusable="true"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"/>
 
-    <!-- PANEL RESULTADO -->
+    <!-- ================= PANEL RESULTADO ================= -->
+
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/result_panel"
         android:layout_width="0dp"
@@ -128,7 +101,7 @@
         android:visibility="gone"
         app:cardCornerRadius="16dp"
         app:cardElevation="8dp"
-        app:layout_constraintBottom_toTopOf="@id/btn_take_photo"
+        app:layout_constraintBottom_toTopOf="@id/bottom_bar"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
@@ -144,7 +117,7 @@
                 android:text="Resultado"
                 android:textStyle="bold"
                 android:textSize="16sp"
-                android:textColor="#000000"
+                android:textColor="@color/text_on_dark"
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toStartOf="@id/btn_close_result"/>
@@ -154,7 +127,7 @@
                 android:layout_width="32dp"
                 android:layout_height="32dp"
                 android:src="@android:drawable/ic_menu_close_clear_cancel"
-                android:tint="#000000"
+                android:tint="@color/text_on_dark"
                 android:clickable="true"
                 android:focusable="true"
                 app:layout_constraintTop_toTopOf="parent"
@@ -174,15 +147,70 @@
                     android:id="@+id/txt_result"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textColor="#000000"
+                    android:textColor="@color/text_on_dark"
                     android:textSize="15sp"
                     android:padding="8dp"
-                    android:textStyle="bold"
-                    android:text=""/>
+                    android:textStyle="bold"/>
             </ScrollView>
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 
     </com.google.android.material.card.MaterialCardView>
+
+
+    <!-- ================= BARRA INFERIOR (GO style) ================= -->
+
+    <LinearLayout
+        android:id="@+id/bottom_bar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:padding="8dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <!-- GALERÍA -->
+        <ImageView
+            android:id="@+id/btn_gallery"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:layout_marginEnd="22dp"
+            android:padding="12dp"
+            android:src="@android:drawable/ic_menu_gallery"
+            android:tint="@android:color/white"
+            android:background="@drawable/bg_circle_glass"
+            android:clickable="true"
+            android:focusable="true"/>
+
+        <!-- CAMARA (POKEBOLA) -->
+        <ImageView
+            android:id="@+id/btn_take_photo"
+            android:layout_width="92dp"
+            android:layout_height="92dp"
+            android:layout_marginEnd="22dp"
+            android:src="@drawable/pokeball_button"
+            android:background="@android:color/transparent"
+            android:scaleType="centerInside"
+            android:adjustViewBounds="true"
+            android:clickable="true"
+            android:focusable="true"
+            android:visibility="gone"/>
+
+        <!-- POKEDEX -->
+        <ImageView
+            android:id="@+id/btn_pokedex"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:padding="12dp"
+            android:src="@android:drawable/ic_menu_agenda"
+            android:tint="@android:color/white"
+            android:background="@drawable/bg_circle_glass"
+            android:clickable="true"
+            android:focusable="true"/>
+
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,25 +1,32 @@
 package com.example.pokeaves
 
 import android.content.Intent
-import android.net.Uri
+import android.media.MediaPlayer
 import android.os.Bundle
-import android.util.Log
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import coil.load
 import com.example.pokeaves.data.BirdDatabase
 import com.example.pokeaves.data.BirdEntity
-import kotlinx.coroutines.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class PokedexActivity : AppCompatActivity() {
 
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private lateinit var recycler: RecyclerView
     private lateinit var adapter: BirdAdapter
     private lateinit var txtCounter: TextView
     private lateinit var btnBack: ImageView
+
+    // ✅ Música (se reinicia al entrar a la colección)
+    private var bg: MediaPlayer? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -42,18 +49,42 @@ class PokedexActivity : AppCompatActivity() {
         recycler.adapter = adapter
     }
 
+    override fun onStart() {
+        super.onStart()
+        // ✅ Inicia música (reinicia cada vez que entras)
+        if (bg == null) {
+            bg = MediaPlayer.create(this, R.raw.fondo).apply {
+                isLooping = true
+                setVolume(0.3f, 0.3f)
+            }
+        }
+        try { bg?.start() } catch (_: Exception) {}
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // ✅ Se pausa SOLO si la app deja de estar visible (o cambias a otra)
+        try { if (bg?.isPlaying == true) bg?.pause() } catch (_: Exception) {}
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        try { bg?.release() } catch (_: Exception) {}
+        bg = null
+    }
+
     override fun onResume() {
         super.onResume()
         loadData()
     }
 
     private fun loadData() {
-        scope.launch {
+        lifecycleScope.launch {
             val dao = BirdDatabase.get(this@PokedexActivity).birdDao()
-            val list = withContext(Dispatchers.IO) { dao.getAll() }
-                .sortedByDescending { it.lastSeenAt }
 
-            Log.d("PokeAves", "POKEDEX size=${list.size}")
+            val list = withContext(Dispatchers.IO) {
+                dao.getAll().sortedByDescending { it.lastSeenAt }
+            }
 
             txtCounter.text = if (list.isEmpty()) {
                 "Descubiertas: 0 (aún no registras aves)"
@@ -61,33 +92,21 @@ class PokedexActivity : AppCompatActivity() {
                 "Descubiertas: ${list.size}"
             }
 
-            adapter.submit(list)
-
-            recycler.post {
-                Log.d("PokeAves", "Recycler w=${recycler.width} h=${recycler.height} items=${adapter.itemCount}")
-            }
+            adapter.submitList(list)
         }
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        scope.cancel()
     }
 }
 
 // =====================
-// Adapter + ViewHolder
+// ListAdapter + DiffUtil
 // =====================
+private val DIFF = object : DiffUtil.ItemCallback<BirdEntity>() {
+    override fun areItemsTheSame(oldItem: BirdEntity, newItem: BirdEntity) = oldItem.key == newItem.key
+    override fun areContentsTheSame(oldItem: BirdEntity, newItem: BirdEntity) = oldItem == newItem
+}
+
 class BirdAdapter(private val onClick: (BirdEntity) -> Unit) :
-    RecyclerView.Adapter<BirdVH>() {
-
-    private val items = mutableListOf<BirdEntity>()
-
-    fun submit(list: List<BirdEntity>) {
-        items.clear()
-        items.addAll(list)
-        notifyDataSetChanged()
-    }
+    ListAdapter<BirdEntity, BirdVH>(DIFF) {
 
     override fun onCreateViewHolder(parent: android.view.ViewGroup, viewType: Int): BirdVH {
         val v = android.view.LayoutInflater.from(parent.context)
@@ -96,11 +115,8 @@ class BirdAdapter(private val onClick: (BirdEntity) -> Unit) :
     }
 
     override fun onBindViewHolder(holder: BirdVH, position: Int) {
-        Log.d("PokeAves", "onBind pos=$position")
-        holder.bind(items[position])
+        holder.bind(getItem(position))
     }
-
-    override fun getItemCount(): Int = items.size
 }
 
 class BirdVH(itemView: android.view.View, private val onClick: (BirdEntity) -> Unit) :
@@ -109,6 +125,7 @@ class BirdVH(itemView: android.view.View, private val onClick: (BirdEntity) -> U
     private val img: ImageView = itemView.findViewById(R.id.img)
     private val name: TextView = itemView.findViewById(R.id.name)
     private val sub: TextView = itemView.findViewById(R.id.sub)
+
     private var current: BirdEntity? = null
 
     init {
@@ -121,23 +138,13 @@ class BirdVH(itemView: android.view.View, private val onClick: (BirdEntity) -> U
         name.text = b.nombreComun.ifBlank { "Sin nombre" }
         sub.text = "${b.mejorConfianza}% • ${b.seenCount}x"
 
-        // Placeholder visible sí o sí
-        img.setImageResource(R.drawable.silhouette_bird)
-
         val p = b.fotoPath
-        if (!p.isNullOrBlank()) {
-            try {
-                val uri = when {
-                    p.startsWith("content://") -> Uri.parse(p)
-                    p.startsWith("file://") -> Uri.parse(p)
-                    p.startsWith("/") -> Uri.fromFile(java.io.File(p))
-                    else -> Uri.parse(p)
-                }
-                img.setImageURI(uri)
-            } catch (e: Exception) {
-                // si falla, queda el placeholder
-                img.setImageResource(R.drawable.silhouette_bird)
-            }
+
+        img.load(p) {
+            placeholder(R.drawable.silhouette_bird)
+            error(R.drawable.silhouette_bird)
+            crossfade(true)
+            size(220)
         }
     }
 }
